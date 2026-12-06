@@ -10,6 +10,7 @@ const uploadOverlay = uploadForm.querySelector('.img-upload__overlay');
 const cancelButton = uploadForm.querySelector('.img-upload__cancel');
 const hashtagsInput = uploadForm.querySelector('.text__hashtags');
 const descriptionInput = uploadForm.querySelector('.text__description');
+const FILE_TYPES = ['jpg', 'jpeg', 'png'];
 
 const pristine = new Pristine(uploadForm, {
   classTo: 'img-upload__field-wrapper',
@@ -40,9 +41,19 @@ const closeUploadForm = () => {
 uploadInput.addEventListener('change', () => {
   if (uploadInput.files.length > 0) {
     const file = uploadInput.files[0];
-    const imageUrl = URL.createObjectURL(file);
-    uploadPreview.src = imageUrl;
-    openUploadForm();
+    const fileName = file.name.toLowerCase();
+
+    const matches = FILE_TYPES.some((type) => fileName.endsWith(type));
+
+    if (matches) {
+      const imageUrl = URL.createObjectURL(file);
+      uploadPreview.src = imageUrl;
+      openUploadForm();
+    } else {
+      // eslint-disable-next-line no-console
+      console.error('Неверный формат файла. Выберите JPG или PNG.');
+      uploadInput.value = '';
+    }
   }
 });
 
